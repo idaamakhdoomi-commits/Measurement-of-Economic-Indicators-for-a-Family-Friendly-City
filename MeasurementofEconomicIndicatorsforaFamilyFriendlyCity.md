@@ -2208,13 +2208,12 @@ print(p3)
 
 ## Income-Based Target Group Indicator
 
-![](MeasurementofEconomicIndicatorsforaFamilyFriendlyCity_files/figure-gfm/income-1.png)<!-- -->
+![Income-Based Target Group Indicator](income-1.png)
 
 ## Education and Childcare Expenditure Burden
 
-![](MeasurementofEconomicIndicatorsforaFamilyFriendlyCity_files/figure-gfm/education-1.png)<!-- -->
+![Education and Childcare Expenditure Burden](education-1.png)
 
 ## Data Availability
 
-Only aggregate statistical results and visualisations are presented in
-this repository. Household-level microdata are not included.
+Only aggregate statistical results and visualisations are presented in this repository. Household-level microdata are not included.
