@@ -1,0 +1,64 @@
+---
+title: "MeasurementofEconomicIndicatorsforaFamily-FriendlyCity"
+author: "Ida Makhdoomi"
+output:
+  github_document:
+    toc: true
+    toc_depth: 2
+---
+
+## Research Overview
+
+This research project examines selected economic indicators of household welfare in Iran and Tehran using Household Income and Expenditure Survey (HIES) microdata from 2020 to 2024.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 10,
+  fig.height = 6,
+  dpi = 300
+)
+```
+
+## Data Processing and Statistical Analysis
+
+```{r analysis, results='hide', fig.show='hide', echo=FALSE}
+source(
+  "MeasurementofEconomicIndicatorsforaFamilyFriendlyCity.R",
+  local = TRUE
+)
+```
+
+## R Source Code
+
+```{r source-code, echo=FALSE, results='asis'}
+cat("```r\n")
+cat(readLines(
+  "MeasurementofEconomicIndicatorsforaFamilyFriendlyCity.R"
+), sep = "\n")
+cat("\n```\n")
+```
+
+## Final Results
+
+```{r results, echo=FALSE}
+knitr::kable(DISPLAY_RESULTS, align = "c")
+```
+
+## Income-Based Target Group Indicator
+
+```{r income, echo=FALSE}
+print(figure_1)
+```
+
+## Education and Childcare Expenditure Burden
+
+```{r education, echo=FALSE}
+print(figure_2)
+```
+
+## Data Availability
+
+Only aggregate statistical results and visualisations are presented in this repository. Household-level microdata are not included.
