@@ -1,29 +1,16 @@
-Measurement of Economic Indicators for a Family-Friendly City
-================
-Ida Makhdoomi
+# Measurement of Economic Indicators for a Family-Friendly City
 
-- [Research Overview](#research-overview)
-- [Data Processing and Statistical
-  Analysis](#data-processing-and-statistical-analysis)
-- [R Source Code](#r-source-code)
-- [Final Results](#final-results)
-- [Income-Based Target Group
-  Indicator](#income-based-target-group-indicator)
-- [Education and Childcare Expenditure
-  Burden](#education-and-childcare-expenditure-burden)
-- [Data Availability](#data-availability)
+Ida Makhdoomi
 
 ## Research Overview
 
-This research project examines selected economic indicators of household
-welfare in Iran and Tehran using Household Income and Expenditure Survey
-(HIES) microdata from 2020 to 2024.
+This research project examines selected economic indicators of household welfare in Iran and Tehran using Household Income and Expenditure Survey (HIES) microdata from 2020 to 2024.
 
 ## Data Processing and Statistical Analysis
 
-## R Source Code
+### R Source Code
 
-``` r
+```r
 # HOUSEHOLD WELFARE ANALYSIS
 # Iran and Tehran | 1399-1403
 # Household Income and Expenditure Survey (HIES)
@@ -133,7 +120,7 @@ db_files <- setNames(
 print(db_files)
 
 # ============================================================
-# 3. HELPER FUNCTIONS
+# HELPER FUNCTIONS
 # ============================================================
 
 to_num <- function(x) {
@@ -717,7 +704,6 @@ build_expenditure_data <- function(
 }
 
 # ============================================================
-# PART III
 # EDUCATION AND CHILDCARE BURDEN
 # Previously matched calculation retained.
 # ============================================================
@@ -1515,13 +1501,13 @@ DISPLAY_RESULTS <- PUBLIC_RESULTS %>%
 
 names(DISPLAY_RESULTS) <- c(
   "Year",
-  "Iran: Income Target (%)",
-  "Tehran: Income Target (%)",
+  "Iran: Income-Based Target Group (%)",
+  "Tehran: Income-Based Target Group (%)",
   "Iran: Education Burden (%)",
   "Tehran: Education Burden (%)"
 )
 
-cat("\nTABLE 1. SUMMARY OF ECONOMIC INDICATORS\n")
+cat("\nSUMMARY OF ECONOMIC INDICATORS\n")
 
 print(
   knitr::kable(
@@ -1565,7 +1551,6 @@ INCOME_PLOT_DATA <- PUBLIC_RESULTS %>%
   )
 
 
-# FIGURE 1
 # INCOME TARGET INDICATOR
 
 
@@ -1608,7 +1593,7 @@ figure_1 <- ggplot(
     )
   ) +
   labs(
-    title = "Income-Based Target Group Indicator",
+    title = "Social Transfer Coverage – Income-Based Target Group",
     subtitle = "Comparison between Iran and Tehran, 2020-2024",
     x = "Survey year",
     y = "Indicator (%)",
@@ -1634,7 +1619,7 @@ ggsave(
 )
 
 
-# 6. INTERPRETATION OF INCOME RESULTS
+# INTERPRETATION OF INCOME RESULTS
 
 income_2020 <- PUBLIC_RESULTS %>%
   filter(Year == 2020)
@@ -1657,7 +1642,7 @@ gap_2024 <-
   income_2024$Tehran_Income
 
 cat(sprintf("
-INTERPRETATION OF FIGURE 1
+INTERPRETATION OF INCOME RESULTS
 
 Throughout the study period, the national income-based
 target group indicator remained higher than that of Tehran.
@@ -1726,7 +1711,7 @@ EXPENDITURE_TABLE <- FINAL_RESULTS %>%
 
 
 
-cat("\nTABLE 2. EXPENDITURE-BASED TARGET INDICATORS\n")
+cat("\nEXPENDITURE-BASED TARGET INDICATORS\n")
 
 EXPENDITURE_DISPLAY <- EXPENDITURE_TABLE %>%
   mutate(across(-Year, ~ sprintf("%.2f", .x)))
@@ -1777,7 +1762,6 @@ EDUCATION_PLOT_DATA <- PUBLIC_RESULTS %>%
   )
 
 
-# FIGURE 2
 # EDUCATION AND CHILDCARE BURDEN
 
 
@@ -1866,7 +1850,7 @@ education_gaps <-
   PUBLIC_RESULTS$Iran_Education
 
 cat(sprintf("
-INTERPRETATION OF FIGURE 2
+INTERPRETATION OF EDUCATION AND CHILDCARE RESULTS
 
 The education and childcare expenditure burden was
 consistently higher in Tehran Province than at the
@@ -1877,8 +1861,8 @@ In Tehran, the indicator declined substantially from
 to %.2f%% in 2024.
 
 At the national level, the corresponding indicator
-declined from %.2f%% in 2020 to %.2f%% in 2021
-and %.2f%% in 2022, before increasing to %.2f%%
+declined from %.2f%% in 2020 to %.2f%% in 2021,
+then rose slightly to %.2f%% in 2022 and reached %.2f%%
 in 2024.
 
 The highest recorded burden occurred in Tehran in 2020,
@@ -2109,18 +2093,18 @@ draw_indicator <- function(iran, tehran, title, y_title) {
     )
 }
 
-# Figure 1: Income
+# Income
 
 p1 <- draw_indicator(
   PLOT_RESULTS$Iran_Income,
   PLOT_RESULTS$Tehran_Income,
-  "Income-Based Target Group Indicator",
+  "Social Transfer Coverage – Income-Based Target Group",
   "Indicator (%)"
 )
 
 print(p1)
 
-# Figure 2: Expenditure
+# Expenditure
 
 p2 <- draw_indicator(
   PLOT_RESULTS$Iran_Expenditure,
@@ -2131,7 +2115,7 @@ p2 <- draw_indicator(
 
 print(p2)
 
-# Figure 3: Education and Childcare
+# Education and Childcare
 
 p3 <- draw_indicator(
   PLOT_RESULTS$Iran_Education,
@@ -2198,15 +2182,17 @@ print(p3)
 
 ## Final Results
 
-| Year | Iran: Income Target (%) | Tehran: Income Target (%) | Iran: Education Burden (%) | Tehran: Education Burden (%) |
-|:--:|:--:|:--:|:--:|:--:|
+| Year | Iran: Income-Based Target Group (%) | Tehran: Income-Based Target Group (%) | Iran: Education Burden (%) | Tehran: Education Burden (%) |
+|---|---:|---:|---:|---:|
 | 2020 | 76.78 | 71.66 | 3.41 | 5.60 |
 | 2021 | 77.17 | 72.13 | 2.51 | 3.83 |
 | 2022 | 76.18 | 72.34 | 2.52 | 4.05 |
 | 2023 | 76.43 | 72.97 | 2.58 | 3.69 |
 | 2024 | 75.93 | 72.43 | 2.70 | 4.39 |
 
-## Income-Based Target Group Indicator
+## Social Transfer Coverage – Income-Based Target Group
+
+The income-based indicator identifies the target group rather than verified recipients of social transfers.
 
 ![Income-Based Target Group Indicator](income-1.png)
 
