@@ -11,11 +11,6 @@ This research project examines selected economic indicators of household welfare
 ### R Source Code
 
 ```r
-# HOUSEHOLD WELFARE ANALYSIS
-# Iran and Tehran | 1399-1403
-# Household Income and Expenditure Survey (HIES)
-# Author: Ida Makhdoomi
-
 
 options(repos = c(CRAN = "https://cloud.r-project.org"))
 
@@ -32,7 +27,6 @@ library(odbc)
 library(dplyr)
 library(tidyr)
 library(openxlsx)
-
 
 data_dir <- file.path(
   Sys.getenv("USERPROFILE"), "Downloads"
@@ -119,15 +113,9 @@ db_files <- setNames(
 
 print(db_files)
 
-# ============================================================
-# HELPER FUNCTIONS
-# ============================================================
-
 to_num <- function(x) {
   as.numeric(gsub(",", "", as.character(x)))
 }
-
-# Original income conversion function
 
 original_to_num <- function(x) {
   as.numeric(gsub(",", "", x))
@@ -136,7 +124,6 @@ original_to_num <- function(x) {
 clean <- function(x) {
   gsub("\\s+", "", trimws(as.character(x)))
 }
-
 
 read_original <- function(CON, prefix, suffix) {
   
@@ -162,7 +149,6 @@ read_original <- function(CON, prefix, suffix) {
   
   data
 }
-
 
 read_table <- function(
     CON,
@@ -229,7 +215,6 @@ filter_region <- function(data, region) {
 }
 
 household_keys <- c("Address", "Residence")
-
 
 build_national_income <- function(
     CON,
@@ -418,7 +403,6 @@ build_national_income <- function(
   )
 }
 
-
 build_income_data <- function(
     CON,
     prefixes,
@@ -550,7 +534,6 @@ build_income_data <- function(
     coverage_hh = COVERAGE_HH
   )
 }
-
 
 build_expenditure_data <- function(
     CON,
@@ -703,11 +686,6 @@ build_expenditure_data <- function(
   )
 }
 
-# ============================================================
-# EDUCATION AND CHILDCARE BURDEN
-# Previously matched calculation retained.
-# ============================================================
-
 target_codes <- c(
   "124113",
   "095111","095112","095113","095114","095115",
@@ -740,8 +718,7 @@ build_education_data <- function(
   
   u_w <- read_original(CON, urban, "Data")
   r_w <- read_original(CON, rural, "Data")
-  
-  # Urban and rural data
+
   
   p1 <- bind_rows(u_p1, r_p1)
   
@@ -755,8 +732,7 @@ build_education_data <- function(
   )
   
   w <- bind_rows(u_w, r_w)
-  
-  # Clean identifiers
+
   
   p1$Address <- clean(p1$Address)
   p3$Address <- clean(p3$Address)
@@ -764,8 +740,7 @@ build_education_data <- function(
   w$Address  <- clean(w$Address)
   
   p3$DYCOL01 <- clean(p3$DYCOL01)
-  
-  # Education and childcare expenditure
+
   
   edu_care <- p3 %>%
     mutate(
@@ -783,8 +758,7 @@ build_education_data <- function(
       ),
       .groups = "drop"
     )
-  
-  # Income
+
   
   income <- p4 %>%
     mutate(
@@ -798,8 +772,7 @@ build_education_data <- function(
       ),
       .groups = "drop"
     )
-  
-  # Survey weights
+
   
   weight <- w %>%
     mutate(
@@ -810,8 +783,7 @@ build_education_data <- function(
       weight = first(weight[!is.na(weight)]),
       .groups = "drop"
     )
-  
-  # Merge
+
   
   final_data <- income %>%
     full_join(
@@ -857,9 +829,7 @@ build_education_data <- function(
     filter(
       is.finite(edu_care_burden_pct)
     )
-  
-  # Iran: positive education expenditure
-  # Historical replication condition
+
   
   final_iran <- final_data %>%
     filter(edu_care_total > 0)
@@ -873,9 +843,7 @@ build_education_data <- function(
     w = final_iran$weight,
     na.rm = TRUE
   )
-  
-  # Tehran Province: urban and rural
-  # Non-zero expenditure
+
   
   final_tehran <- final_data %>%
     filter(
@@ -891,8 +859,7 @@ build_education_data <- function(
     w = final_tehran$weight,
     na.rm = TRUE
   )
-  
-  # Diagnostics
+
   
   urban_tehran_ids <- unique(
     clean(u_p1$Address)[
@@ -991,7 +958,6 @@ build_education_data <- function(
   )
 }
 
-
 analyse_year <- function(year) {
   
   cat(
@@ -1004,8 +970,7 @@ analyse_year <- function(year) {
   rural <- rural_prefixes[[as.character(year)]]
   
   national_prefixes <- c(urban, rural)
-  
-  # Historical Tehran income and expenditure scope
+
   
   tehran_prefixes <- urban
   
@@ -1023,8 +988,7 @@ analyse_year <- function(year) {
     dbDisconnect(CON),
     add = TRUE
   )
-  
-  # National income: direct original calculation
+
   
   cat("\nProcessing national income...\n")
   
@@ -1033,8 +997,7 @@ analyse_year <- function(year) {
     urban,
     rural
   )
-  
-  # Tehran income: unchanged
+
   
   cat("\nProcessing Tehran income...\n")
   
@@ -1043,8 +1006,7 @@ analyse_year <- function(year) {
     tehran_prefixes,
     "Tehran"
   )
-  
-  # National expenditure
+
   
   cat("\nProcessing national expenditure...\n")
   
@@ -1053,8 +1015,7 @@ analyse_year <- function(year) {
     national_prefixes,
     "Iran"
   )
-  
-  # Tehran expenditure
+
   
   cat("\nProcessing Tehran expenditure...\n")
   
@@ -1063,8 +1024,7 @@ analyse_year <- function(year) {
     tehran_prefixes,
     "Tehran"
   )
-  
-  # Education and childcare
+
   
   cat("\nProcessing education and childcare...\n")
   
@@ -1076,8 +1036,7 @@ analyse_year <- function(year) {
   
   EDUCATION_IRAN <- EDUCATION$Iran
   EDUCATION_TEHRAN <- EDUCATION$Tehran
-  
-  # Annual summary
+
   
   SUMMARY <- data.frame(
     
@@ -1157,9 +1116,7 @@ analyse_year <- function(year) {
       mutate(across(-Year, ~ sprintf("%.2f", .x))),
     row.names = FALSE
   )
-  
-  # Save household-level data locally.
-  # These files must not be published publicly.
+
   
   year_dir <- file.path(
     output_dir,
@@ -1191,7 +1148,6 @@ analyse_year <- function(year) {
   
   SUMMARY
 }
-
 
 results <- list()
 
@@ -1257,7 +1213,6 @@ if (length(results) == 0) {
   )
 }
 
-
 FINAL_RESULTS <- bind_rows(results) %>%
   arrange(Year)
 
@@ -1317,7 +1272,6 @@ FINAL_INDICATORS <- FINAL_RESULTS %>%
     Tehran_Income_Unweighted_Target
   )
 
-
 REFERENCE_RESULTS <- data.frame(
   
   Year = 1399:1403,
@@ -1355,8 +1309,6 @@ REFERENCE_RESULTS <- data.frame(
   )
 )
 
-
-
 options(repos = c(CRAN = "https://cloud.r-project.org"))
 
 packages <- c("rmarkdown", "knitr")
@@ -1369,7 +1321,6 @@ for (pkg in packages) {
 
 library(rmarkdown)
 library(knitr)
-
 
 packages <- c("ggplot2", "dplyr", "tidyr", "knitr", "scales")
 
@@ -1384,33 +1335,6 @@ library(dplyr)
 library(tidyr)
 library(knitr)
 library(scales)
-
-# RESEARCH OVERVIEW
-
-cat("
-RESEARCH OVERVIEW
-
-This project examines selected economic indicators of
-household welfare within the framework of family-friendly
-urban development.
-
-Using annual Household Income and Expenditure Survey
-(HIES) microdata from 2020 to 2024, the analysis compares
-household income, expenditure, and the financial burden
-of education and childcare in Iran and Tehran.
-
-The analytical workflow includes:
-
-- Extraction of household-level survey data.
-- Data cleaning and transformation.
-- Integration of income and expenditure records.
-- Income and expenditure decile classification.
-- Survey-weighted estimation of education and childcare burden.
-- Comparative and temporal analysis.
-- Statistical visualisation.
-
-")
-
 
 stopifnot(
   exists("FINAL_RESULTS"),
@@ -1473,10 +1397,6 @@ research_theme <- theme_minimal(
     plot.margin = margin(20, 25, 20, 20)
   )
 
-
-# FINAL RESULTS TABLE
-
-
 PUBLIC_RESULTS <- FINAL_RESULTS %>%
   arrange(Year) %>%
   transmute(
@@ -1517,27 +1437,6 @@ print(
   )
 )
 
-
-# INCOME ANALYSIS
-
-cat("
-INCOME ANALYSIS
-
-Household income records were extracted from the relevant
-sections of the Household Income and Expenditure Survey.
-
-Income components were aggregated, deductions were
-subtracted, and per capita income was calculated.
-
-Households were classified into income deciles using
-survey weights. The first seven deciles constituted
-the target group for the historical income indicator.
-
-The analysis compares the resulting indicator across
-Iran and Tehran over five consecutive survey years.
-
-")
-
 INCOME_PLOT_DATA <- PUBLIC_RESULTS %>%
   select(
     Year,
@@ -1549,10 +1448,6 @@ INCOME_PLOT_DATA <- PUBLIC_RESULTS %>%
     names_to = "Region",
     values_to = "Indicator"
   )
-
-
-# INCOME TARGET INDICATOR
-
 
 figure_1 <- ggplot(
   INCOME_PLOT_DATA,
@@ -1618,9 +1513,6 @@ ggsave(
   bg = "white"
 )
 
-
-# INTERPRETATION OF INCOME RESULTS
-
 income_2020 <- PUBLIC_RESULTS %>%
   filter(Year == 2020)
 
@@ -1641,60 +1533,6 @@ gap_2024 <-
   income_2024$Iran_Income -
   income_2024$Tehran_Income
 
-cat(sprintf("
-INTERPRETATION OF INCOME RESULTS
-
-Throughout the study period, the national income-based
-target group indicator remained higher than that of Tehran.
-
-In Tehran, the indicator increased from %.2f%% in 2020
-to %.2f%% in 2023, before declining slightly to %.2f%%
-in 2024.
-
-At the national level, the indicator increased from
-%.2f%% in 2020 to a peak of %.2f%% in 2021, before
-declining to %.2f%% in 2024.
-
-Although Tehran consistently recorded a lower indicator
-than the national average, the gap narrowed over the
-study period, from %.2f percentage points in 2020
-to %.2f percentage points in 2024.
-
-The national indicator followed a generally downward
-trajectory after 2021, whereas Tehran experienced
-an improvement until 2023, followed by a modest decline.
-
-",
-            income_2020$Tehran_Income,
-            income_2023$Tehran_Income,
-            income_2024$Tehran_Income,
-            income_2020$Iran_Income,
-            income_2021$Iran_Income,
-            income_2024$Iran_Income,
-            gap_2020,
-            gap_2024
-))
-
-# EXPENDITURE ANALYSIS
-
-cat("
-HOUSEHOLD EXPENDITURE ANALYSIS
-
-Household expenditure records were extracted from
-the relevant expenditure sections of the annual surveys.
-
-Expenditure components were aggregated at the household
-level and divided by household size to obtain per capita
-expenditure.
-
-Survey weights were incorporated into expenditure-based
-decile classification.
-
-The first seven expenditure deciles were identified
-as the target group.
-
-")
-
 EXPENDITURE_TABLE <- FINAL_RESULTS %>%
   arrange(Year) %>%
   transmute(
@@ -1709,8 +1547,6 @@ EXPENDITURE_TABLE <- FINAL_RESULTS %>%
       Tehran_Expenditure_Unweighted_Target
   )
 
-
-
 cat("\nEXPENDITURE-BASED TARGET INDICATORS\n")
 
 EXPENDITURE_DISPLAY <- EXPENDITURE_TABLE %>%
@@ -1723,32 +1559,6 @@ print(
   )
 )
 
-# EDUCATION AND CHILDCARE BURDEN
-
-cat("
-EDUCATION AND CHILDCARE BURDEN
-
-The education and childcare burden indicator measures
-the proportion of annual household income allocated
-to education and childcare expenditure.
-
-At the household level, the indicator is calculated as:
-
-Education and childcare burden (%) =
-100 * Annual education and childcare expenditure /
-Annual household income
-
-The aggregate indicator is calculated as a survey-weighted
-mean of household-level expenditure-to-income ratios.
-
-The analysis focuses on households with positive income
-and qualifying education and childcare expenditure.
-
-Both urban and rural households are included in the
-national and Tehran Province estimates.
-
-")
-
 EDUCATION_PLOT_DATA <- PUBLIC_RESULTS %>%
   select(
     Year,
@@ -1760,10 +1570,6 @@ EDUCATION_PLOT_DATA <- PUBLIC_RESULTS %>%
     names_to = "Region",
     values_to = "Burden"
   )
-
-
-# EDUCATION AND CHILDCARE BURDEN
-
 
 figure_2 <- ggplot(
   EDUCATION_PLOT_DATA,
@@ -1829,10 +1635,6 @@ ggsave(
   bg = "white"
 )
 
-
-# INTERPRETATION OF EDUCATION AND CHILDCARE RESULTS
-
-
 edu_2020 <- PUBLIC_RESULTS %>%
   filter(Year == 2020)
 
@@ -1848,101 +1650,6 @@ edu_2024 <- PUBLIC_RESULTS %>%
 education_gaps <-
   PUBLIC_RESULTS$Tehran_Education -
   PUBLIC_RESULTS$Iran_Education
-
-cat(sprintf("
-INTERPRETATION OF EDUCATION AND CHILDCARE RESULTS
-
-The education and childcare expenditure burden was
-consistently higher in Tehran Province than at the
-national level throughout the study period.
-
-In Tehran, the indicator declined substantially from
-%.2f%% in 2020 to %.2f%% in 2021, before recovering
-to %.2f%% in 2024.
-
-At the national level, the corresponding indicator
-declined from %.2f%% in 2020 to %.2f%% in 2021,
-then rose slightly to %.2f%% in 2022 and reached %.2f%%
-in 2024.
-
-The highest recorded burden occurred in Tehran in 2020,
-while the lowest national values were observed in
-2021 and 2022.
-
-The difference between Tehran and the national average
-ranged from %.2f to %.2f percentage points.
-
-These findings indicate that households in Tehran
-allocated a greater proportion of their income to
-education and childcare expenditure than households
-at the national level.
-
-Following the substantial decline in 2021, the subsequent
-recovery in the indicator may reflect rising education
-and childcare costs or a deterioration in household
-purchasing power.
-
-The decline observed in 2021 may also be associated
-with the COVID-19 pandemic, during which the expansion
-of online education potentially reduced certain
-education-related expenses.
-
-These explanations represent possible interpretations
-rather than empirically established causal relationships.
-
-",
-            edu_2020$Tehran_Education,
-            edu_2021$Tehran_Education,
-            edu_2024$Tehran_Education,
-            edu_2020$Iran_Education,
-            edu_2021$Iran_Education,
-            edu_2022$Iran_Education,
-            edu_2024$Iran_Education,
-            min(education_gaps),
-            max(education_gaps)
-))
-
-
-# METHODOLOGICAL LIMITATIONS
-
-
-cat("
-METHODOLOGICAL LIMITATIONS
-
-This notebook reproduces the historical analytical
-workflow used in the research project.
-
-The income-based target group indicator identifies
-observations assigned to the first seven income deciles.
-It does not independently establish whether households
-actually received social assistance.
-
-The original income decile assignment procedure is
-retained for historical replication and requires
-further validation before substantive policy conclusions
-can be drawn.
-
-The Tehran income and expenditure analysis covers
-urban households, whereas the education and childcare
-analysis includes both urban and rural households.
-
-The historical education expenditure eligibility
-conditions differ between the national and Tehran
-calculations. This should be considered when
-interpreting the comparison.
-
-Survey years are Iranian calendar years 1399-1403,
-presented using their corresponding Gregorian
-starting years, 2020-2024.
-
-The analysis is descriptive and does not establish
-causal relationships.
-
-")
-
-
-# EXPORT AGGREGATE RESULTS
-
 
 PUBLIC_EXPORT <- PUBLIC_RESULTS %>%
   mutate(
@@ -1972,40 +1679,17 @@ write.csv(
   quote = FALSE
 )
 
-cat("
-ANALYSIS COMPLETED
-
-The aggregate results and visualisations have been saved.
-
-All reported indicator values are presented to two
-decimal places.
-
-Full numerical precision is retained in the underlying
-calculations.
-
-Household-level microdata are not included in the
-public research outputs.
-")
-
 cat(
   "\nOutput directory:",
   plot_dir,
   "\n"
 )
 
-
-
-
-# FINAL RESULTS AND PLOTS
-
-
 library(ggplot2)
 library(dplyr)
 library(tidyr)
 
 stopifnot(exists("FINAL_RESULTS"))
-
-# Final results
 
 PLOT_RESULTS <- FINAL_RESULTS %>%
   arrange(Year) %>%
@@ -2019,8 +1703,6 @@ PLOT_RESULTS <- FINAL_RESULTS %>%
     Tehran_Education = Tehran_Education_Childcare_Burden
   )
 
-# Display final table
-
 FINAL_TABLE_DISPLAY <- PLOT_RESULTS %>%
   mutate(across(-Year, ~ sprintf("%.2f", .x)))
 
@@ -2029,11 +1711,7 @@ print(as.data.frame(FINAL_TABLE_DISPLAY),
 
 if (interactive()) View(FINAL_TABLE_DISPLAY)
 
-# Reset graphics devices
-
 if (interactive()) graphics.off()
-
-# Function for plotting indicators
 
 draw_indicator <- function(iran, tehran, title, y_title) {
   
@@ -2093,8 +1771,6 @@ draw_indicator <- function(iran, tehran, title, y_title) {
     )
 }
 
-# Income
-
 p1 <- draw_indicator(
   PLOT_RESULTS$Iran_Income,
   PLOT_RESULTS$Tehran_Income,
@@ -2103,8 +1779,6 @@ p1 <- draw_indicator(
 )
 
 print(p1)
-
-# Expenditure
 
 p2 <- draw_indicator(
   PLOT_RESULTS$Iran_Expenditure,
@@ -2115,8 +1789,6 @@ p2 <- draw_indicator(
 
 print(p2)
 
-# Education and Childcare
-
 p3 <- draw_indicator(
   PLOT_RESULTS$Iran_Education,
   PLOT_RESULTS$Tehran_Education,
@@ -2125,8 +1797,6 @@ p3 <- draw_indicator(
 )
 
 print(p3)
-
-# Save all figures
 
 plot_dir <- file.path(
   output_dir,
@@ -2166,17 +1836,14 @@ ggsave(
   bg = "white"
 )
 
-
 print(p1)
 
 cat("\nAll three figures have been generated.\n")
-# Display final results table
+
 if (interactive()) View(FINAL_TABLE_DISPLAY)
 
-# Display income indicator
 print(p1)
 
-# Display education and childcare burden
 print(p3)
 ```
 
@@ -2192,13 +1859,17 @@ print(p3)
 
 ## Social Transfer Coverage – Income-Based Target Group
 
-The income-based indicator identifies the target group rather than verified recipients of social transfers.
+The income-based indicator identifies the target group rather than verified recipients of social transfers. The original decile assignment requires further validation. Tehran income estimates cover urban households only.
 
-![Income-Based Target Group Indicator](income-1.png)
+![Social Transfer Coverage – Income-Based Target Group](income-1.png)
 
 ## Education and Childcare Expenditure Burden
 
 ![Education and Childcare Expenditure Burden](education-1.png)
+
+## Interpretation of Results
+
+The income-based target group indicator was higher nationally than in Tehran throughout the study period, although the gap narrowed between 2020 and 2024. Education and childcare expenditure represented a higher share of income in Tehran Province than nationally among the households included in the analysis. The burden fell in 2021 and subsequently recovered, with fluctuations. The education expenditure eligibility conditions differ between the national and Tehran estimates. These comparisons are descriptive.
 
 ## Data Availability
 
