@@ -351,20 +351,17 @@ build_national_income <- function(
   
   
   make_decile <- function(x, w) {
-    
     o <- order(x)
-    
-    x <- x[o]
-    w <- w[o]
-    
-    cdf <- cumsum(w) / sum(w)
-    
-    cut(
-      cdf,
+    cdf <- cumsum(w[o]) / sum(w)
+    sorted_decile <- cut(
+      pmin(cdf, 1),
       breaks = seq(0, 1, 0.1),
       include.lowest = TRUE,
       labels = FALSE
     )
+    decile <- integer(length(x))
+    decile[o] <- sorted_decile
+    decile
   }
   
   DATA$DECILE <- make_decile(
@@ -497,20 +494,17 @@ build_income_data <- function(
   }
   
   make_decile <- function(x, w) {
-    
     o <- order(x)
-    
-    x <- x[o]
-    w <- w[o]
-    
-    cdf <- cumsum(w) / sum(w)
-    
-    cut(
-      cdf,
+    cdf <- cumsum(w[o]) / sum(w)
+    sorted_decile <- cut(
+      pmin(cdf, 1),
       breaks = seq(0, 1, 0.1),
       include.lowest = TRUE,
       labels = FALSE
     )
+    decile <- integer(length(x))
+    decile[o] <- sorted_decile
+    decile
   }
   
   DATA$DECILE <- make_decile(
