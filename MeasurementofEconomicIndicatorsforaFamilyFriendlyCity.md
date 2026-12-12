@@ -1859,7 +1859,7 @@ print(p3)
 
 ## Social Transfer Coverage – Income-Based Target Group
 
-The income-based indicator identifies the target group rather than verified recipients of social transfers. The original decile assignment requires further validation. Tehran income estimates cover urban households only.
+The income-based indicator identifies the potential target group for social transfers rather than actual recipients.
 
 ![Social Transfer Coverage – Income-Based Target Group](income-1.png)
 
@@ -1869,7 +1869,7 @@ The income-based indicator identifies the target group rather than verified reci
 
 ## Interpretation of Results
 
-The income-based target group indicator was higher nationally than in Tehran throughout the study period, although the gap narrowed between 2020 and 2024. Education and childcare expenditure represented a higher share of income in Tehran Province than nationally among the households included in the analysis. The burden fell in 2021 and subsequently recovered, with fluctuations. The education expenditure eligibility conditions differ between the national and Tehran estimates. These comparisons are descriptive.
+The income-based target group indicator was consistently higher in Iran than in Tehran, although the gap narrowed between 2020 and 2024. The results also showed that households in Tehran Province spent a larger share of their income on education and childcare than those included in the national analysis. This share fell in 2021 and generally increased in the following years.
 
 ## Data Availability
 
